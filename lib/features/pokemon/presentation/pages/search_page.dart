@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/repositories/pokemon_repository.dart';
 import '../bloc/pokemon_bloc.dart';
+import 'detail_page.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -39,14 +40,25 @@ class _SearchPageState extends State<SearchPage> {
           FilledButton(onPressed: submit, child: const Text('Search')),
           BlocBuilder<PokemonBloc, SearchState>(
             builder: (context, state) => switch (state) {
-              SearchIdle() => const Text('Offline demo: try pikachu.'),
+              SearchIdle() => const Text(
+                'Search PokéAPI by exact Pokémon name.',
+              ),
               SearchLoading() => const LinearProgressIndicator(),
-              SearchFound(:final pokemon) => Text(
-                '#${pokemon.apiId} ${pokemon.name}',
+              SearchFound(:final pokemon) => ListTile(
+                title: Text('#${pokemon.apiId} ${pokemon.name}'),
+                subtitle: const Text('Tap to view details'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DetailPage(pokemon: pokemon),
+                  ),
+                ),
               ),
               SearchFailed(:final reason) => Text(switch (reason) {
                 SearchFailure.emptyName => 'Enter a Pokémon name.',
                 SearchFailure.notFound => 'Pokémon not found.',
+                SearchFailure.serviceUnavailable =>
+                  'Unable to reach PokéAPI. Please try again.',
               }),
             },
           ),
