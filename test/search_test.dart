@@ -13,6 +13,8 @@ void main() {
         collectionRepository: FakeCollectionRepository(),
       ),
     );
+    await tester.tap(find.widgetWithText(FilledButton, 'Collect Pokémon'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), ' PIKACHU ');
     await tester.pumpAndSettle();
     expect(find.text('#25 pikachu'), findsNothing);
@@ -30,6 +32,8 @@ void main() {
         collectionRepository: FakeCollectionRepository(),
       ),
     );
+    await tester.tap(find.widgetWithText(FilledButton, 'Collect Pokémon'));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'pika');
     await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();

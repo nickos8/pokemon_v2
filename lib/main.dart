@@ -9,7 +9,7 @@ import 'features/pokemon/domain/usecases/get_collection.dart';
 import 'features/pokemon/domain/usecases/search_pokemon.dart';
 import 'features/pokemon/presentation/bloc/pokemon_bloc.dart';
 import 'features/pokemon/presentation/bloc/collection_bloc.dart';
-import 'features/pokemon/presentation/pages/search_page.dart';
+import 'features/pokemon/presentation/pages/home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +58,7 @@ class MainApp extends StatelessWidget {
           ),
         ),
       ],
-      child: const MaterialApp(home: SearchPage()),
+      child: const MaterialApp(home: HomePage()),
     );
   }
 }

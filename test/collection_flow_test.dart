@@ -13,6 +13,8 @@ Future<void> openPikachu(
   await tester.pumpWidget(
     MainApp(repository: catalog, collectionRepository: collection),
   );
+  await tester.tap(find.widgetWithText(FilledButton, 'Collect Pokémon'));
+  await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField), 'pikachu');
   await tester.tap(find.widgetWithText(FilledButton, 'Search'));
   await tester.pumpAndSettle();
@@ -81,7 +83,6 @@ void main() {
         collectionRepository: collection,
       ),
     );
-    await tester.tap(find.byTooltip('My Collection'));
     await tester.pumpAndSettle();
     expect(
       find.text('Unable to load collection. Please try again.'),
