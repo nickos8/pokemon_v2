@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/repositories/pokemon_repository.dart';
 import '../bloc/pokemon_bloc.dart';
-import 'detail_page.dart';
-import 'collection_page.dart';
+import '../widgets/pokemon_list_tile.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -34,7 +33,8 @@ class _SearchPageState extends State<SearchPage> {
           IconButton(
             tooltip: 'My Collection',
             icon: const Icon(Icons.collections_bookmark),
-            onPressed: () => CollectionPage.open(context),
+            onPressed: () =>
+                Navigator.of(context).popUntil((route) => route.isFirst),
           ),
         ],
       ),
@@ -54,15 +54,9 @@ class _SearchPageState extends State<SearchPage> {
                 'Search PokéAPI by exact Pokémon name.',
               ),
               SearchLoading() => const LinearProgressIndicator(),
-              SearchFound(:final pokemon) => ListTile(
-                title: Text('#${pokemon.apiId} ${pokemon.name}'),
-                subtitle: const Text('Tap to view details'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => DetailPage(pokemon: pokemon),
-                  ),
-                ),
+              SearchFound(:final pokemon) => PokemonListTile(
+                pokemon: pokemon,
+                subtitle: 'Tap to view details',
               ),
               SearchFailed(:final reason) => Text(switch (reason) {
                 SearchFailure.emptyName => 'Enter a Pokémon name.',

@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/pokemon.dart';
 import '../bloc/collection_bloc.dart';
-import 'collection_page.dart';
 
 class DetailPage extends StatelessWidget {
   const DetailPage({super.key, required this.pokemon});
@@ -17,7 +16,8 @@ class DetailPage extends StatelessWidget {
         IconButton(
           tooltip: 'My Collection',
           icon: const Icon(Icons.collections_bookmark),
-          onPressed: () => CollectionPage.open(context),
+          onPressed: () =>
+              Navigator.of(context).popUntil((route) => route.isFirst),
         ),
       ],
     ),

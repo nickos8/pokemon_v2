@@ -36,6 +36,10 @@ void main() {
       expect(catalog.calls, 1);
       await tester.tap(find.byTooltip('My Collection'));
       await tester.pumpAndSettle();
+      expect(
+        find.widgetWithText(FilledButton, 'Collect Pokémon'),
+        findsOneWidget,
+      );
       expect(find.text('#25 pikachu'), findsOneWidget);
       expect(find.text('ELECTRIC'), findsOneWidget);
       expect(collection.saved.length, 1);
