@@ -18,6 +18,8 @@ dependencies:
   injectable: ^3.0.0
   json_annotation: ^4.12.0
   material_ui: ^1.1.0
+  path: ^1.9.1
+  sqflite: ^2.4.6
 
 dev_dependencies:
   flutter_test:
@@ -28,6 +30,7 @@ dev_dependencies:
   freezed: ^4.0.3
   json_serializable: ^6.15.2
   mocktail: ^1.0.5
+  sqflite_common_ffi: ^2.4.7
 
 flutter:
   uses-material-design: true
