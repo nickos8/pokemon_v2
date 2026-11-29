@@ -70,10 +70,7 @@ void main() {
         const Right(CollectResult.added),
       );
       await CollectPokemon(repository)(bulbasaur);
-      expect(
-        await savedPokemon(repository),
-        [bulbasaur, pikachu],
-      );
+      expect(await savedPokemon(repository), [bulbasaur, pikachu]);
     },
   );
 
@@ -93,12 +90,26 @@ void main() {
       final collect = CollectPokemon(repository);
       final results = await Future.wait([collect(pikachu), collect(pikachu)]);
       expect(
-        results.where((r) => r == const Right(CollectResult.added)).length,
+        results
+            .where(
+              (r) =>
+                  r ==
+                  const Right<CollectionFailure, CollectResult>(
+                    CollectResult.added,
+                  ),
+            )
+            .length,
         1,
       );
       expect(
         results
-            .where((r) => r == const Right(CollectResult.alreadyCollected))
+            .where(
+              (r) =>
+                  r ==
+                  const Right<CollectionFailure, CollectResult>(
+                    CollectResult.alreadyCollected,
+                  ),
+            )
             .length,
         1,
       );

@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/pokemon.dart';
+import '../bloc/collection_bloc.dart';
+import 'collection_page.dart';
 
 class DetailPage extends StatelessWidget {
   const DetailPage({super.key, required this.pokemon});
@@ -8,7 +11,16 @@ class DetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('#${pokemon.apiId} ${pokemon.name}')),
+    appBar: AppBar(
+      title: Text('#${pokemon.apiId} ${pokemon.name}'),
+      actions: [
+        IconButton(
+          tooltip: 'My Collection',
+          icon: const Icon(Icons.collections_bookmark),
+          onPressed: () => CollectionPage.open(context),
+        ),
+      ],
+    ),
     body: ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -36,6 +48,24 @@ class DetailPage extends StatelessWidget {
           'Speed': pokemon.speed,
         }.entries)
           ListTile(title: Text(entry.key), trailing: Text('${entry.value}')),
+        const SizedBox(height: 12),
+        BlocConsumer<CollectionBloc, CollectionState>(
+          listener: (context, state) {
+            if (state.message case final message?) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(message)));
+            }
+          },
+          builder: (context, state) => FilledButton(
+            onPressed: state.isSaving
+                ? null
+                : () => context.read<CollectionBloc>().add(
+                    PokemonCollected(pokemon),
+                  ),
+            child: Text(state.isSaving ? 'Saving…' : 'Collect'),
+          ),
+        ),
       ],
     ),
   );

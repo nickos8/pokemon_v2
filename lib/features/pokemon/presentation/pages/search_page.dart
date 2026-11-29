@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import '../bloc/pokemon_bloc.dart';
 import 'detail_page.dart';
+import 'collection_page.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -27,7 +28,16 @@ class _SearchPageState extends State<SearchPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Pokémon Search')),
+      appBar: AppBar(
+        title: const Text('Pokémon Search'),
+        actions: [
+          IconButton(
+            tooltip: 'My Collection',
+            icon: const Icon(Icons.collections_bookmark),
+            onPressed: () => CollectionPage.open(context),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

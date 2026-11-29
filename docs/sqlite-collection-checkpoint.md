@@ -7,8 +7,8 @@ The existing isolated worktree is reused; no merge or push.
 ## Task ledger
 
 - Task 1: complete. Six new real-SQLite tests verify insert/read, duplicate preservation, concurrency, null portraits, reopen persistence, and storage failures. Full suite: 22 passed.
-- Task 2: in progress. Collection Bloc, UI, async startup.
-- Task 3: pending. Diagrams, review, tests, Android restart check.
+- Task 2: complete. Collection Bloc, UI, and async database startup implemented. Full suite: 29 passed. Analyzer: no issues.
+- Task 3: in progress. Diagrams, review, tests, Android restart check.
 
 ## Pre-flight
 
@@ -19,3 +19,5 @@ No conflicting interfaces found.
 ## Rulings
 
 Manual task ledger used instead of shell helper scripts because this Windows-created worktree cannot be resolved by Linux Git. Windows PowerShell runs all Git and Flutter commands. Cost: bookkeeping is manual, not script-enforced.
+
+MainApp now receives both domain repositories explicitly and creates page Blocs at the composition root. This avoids hidden SQLite access in widget tests. Generated DI still creates production repositories and the async database; no contract is removed. Cost: app construction now requires both repositories.

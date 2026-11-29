@@ -3,13 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pokemon_app/main.dart';
 
 import 'fakes/fake_pokemon_repository.dart';
+import 'fakes/fake_collection_repository.dart';
 
 void main() {
   testWidgets('opens returned Pokémon details without another lookup', (
     tester,
   ) async {
     final repository = FakePokemonRepository();
-    await tester.pumpWidget(MainApp(repository: repository));
+    await tester.pumpWidget(
+      MainApp(
+        repository: repository,
+        collectionRepository: FakeCollectionRepository(),
+      ),
+    );
     await tester.enterText(find.byType(TextField), 'pikachu');
     await tester.tap(find.widgetWithText(FilledButton, 'Search'));
     await tester.pumpAndSettle();
@@ -32,7 +38,12 @@ void main() {
 
   testWidgets('blank search skips repository', (tester) async {
     final repository = FakePokemonRepository();
-    await tester.pumpWidget(MainApp(repository: repository));
+    await tester.pumpWidget(
+      MainApp(
+        repository: repository,
+        collectionRepository: FakeCollectionRepository(),
+      ),
+    );
     await tester.enterText(find.byType(TextField), '   ');
     await tester.tap(find.widgetWithText(FilledButton, 'Search'));
     await tester.pumpAndSettle();
@@ -43,7 +54,12 @@ void main() {
   testWidgets('service failure does not claim Pokémon is missing', (
     tester,
   ) async {
-    await tester.pumpWidget(MainApp(repository: FakePokemonRepository()));
+    await tester.pumpWidget(
+      MainApp(
+        repository: FakePokemonRepository(),
+        collectionRepository: FakeCollectionRepository(),
+      ),
+    );
     await tester.enterText(find.byType(TextField), 'offline');
     await tester.tap(find.widgetWithText(FilledButton, 'Search'));
     await tester.pumpAndSettle();

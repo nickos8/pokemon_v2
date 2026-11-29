@@ -3,30 +3,62 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/di/injection.dart';
 import 'features/pokemon/domain/repositories/pokemon_repository.dart';
+import 'features/pokemon/domain/repositories/collection_repository.dart';
+import 'features/pokemon/domain/usecases/collect_pokemon.dart';
+import 'features/pokemon/domain/usecases/get_collection.dart';
 import 'features/pokemon/domain/usecases/search_pokemon.dart';
 import 'features/pokemon/presentation/bloc/pokemon_bloc.dart';
+import 'features/pokemon/presentation/bloc/collection_bloc.dart';
 import 'features/pokemon/presentation/pages/search_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  configureDependencies();
-  runApp(const MainApp());
+  try {
+    await configureDependencies();
+    runApp(
+      MainApp(
+        repository: getIt<PokemonRepository>(),
+        collectionRepository: getIt<CollectionRepository>(),
+      ),
+    );
+  } catch (_) {
+    runApp(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Text(
+              'Unable to open local collection storage. Restart the app to try again.',
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MainApp extends StatelessWidget {
-  const MainApp({super.key, this.repository});
+  const MainApp({
+    super.key,
+    required this.repository,
+    required this.collectionRepository,
+  });
 
-  final PokemonRepository? repository;
+  final PokemonRepository repository;
+  final CollectionRepository collectionRepository;
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: BlocProvider(
-        create: (_) => repository == null
-            ? getIt<PokemonBloc>()
-            : PokemonBloc(SearchPokemon(repository!)),
-        child: const SearchPage(),
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => PokemonBloc(SearchPokemon(repository))),
+        BlocProvider(
+          create: (_) => CollectionBloc(
+            CollectPokemon(collectionRepository),
+            GetCollection(collectionRepository),
+          ),
+        ),
+      ],
+      child: const MaterialApp(home: SearchPage()),
     );
   }
 }
