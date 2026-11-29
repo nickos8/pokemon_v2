@@ -5,34 +5,8 @@ import '../../domain/entities/pokemon.dart';
 import '../../domain/usecases/collect_pokemon.dart';
 import '../../domain/usecases/get_collection.dart';
 
-sealed class CollectionEvent {
-  const CollectionEvent();
-}
-
-class CollectionStarted extends CollectionEvent {
-  const CollectionStarted();
-}
-
-class PokemonCollected extends CollectionEvent {
-  const PokemonCollected(this.pokemon);
-  final Pokemon pokemon;
-}
-
-class CollectionState extends Equatable {
-  const CollectionState({
-    this.pokemon = const [],
-    this.isLoading = false,
-    this.isSaving = false,
-    this.message,
-  });
-  final List<Pokemon> pokemon;
-  final bool isLoading;
-  final bool isSaving;
-  final String? message;
-
-  @override
-  List<Object?> get props => [pokemon, isLoading, isSaving, message];
-}
+part 'collection_event.dart';
+part 'collection_state.dart';
 
 class CollectionBloc extends Bloc<CollectionEvent, CollectionState> {
   CollectionBloc(this.collect, this.getCollection)
