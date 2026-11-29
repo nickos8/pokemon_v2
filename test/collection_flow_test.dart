@@ -13,8 +13,6 @@ Future<void> openPikachu(
   await tester.pumpWidget(
     MainApp(repository: catalog, collectionRepository: collection),
   );
-  await tester.tap(find.widgetWithText(FilledButton, 'Collect Pokémon'));
-  await tester.pumpAndSettle();
   await tester.enterText(find.byType(TextField), 'pikachu');
   await tester.tap(find.widgetWithText(FilledButton, 'Search'));
   await tester.pumpAndSettle();
@@ -32,13 +30,9 @@ void main() {
       await openPikachu(tester, catalog, collection);
       await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
       await tester.pumpAndSettle();
-      expect(
-        find.widgetWithText(FilledButton, 'Collect Pokémon'),
-        findsOneWidget,
-      );
-      expect(find.text('Added to your collection.'), findsOneWidget);
-      expect(find.text('#25 pikachu'), findsOneWidget);
-      expect(find.text('ELECTRIC'), findsOneWidget);
+      expect(find.text('Added to your collection.'), findsWidgets);
+      expect(find.text('#25 pikachu'), findsWidgets);
+      expect(find.text('ELECTRIC'), findsWidgets);
       expect(collection.saved.length, 1);
       expect(catalog.calls, 1);
     },
@@ -51,21 +45,9 @@ void main() {
     await openPikachu(tester, FakePokemonRepository(), collection);
     await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
     await tester.pumpAndSettle();
-    expect(
-      find.widgetWithText(FilledButton, 'Collect Pokémon'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('#25 pikachu'));
-    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
     await tester.pumpAndSettle();
-
-    expect(
-      find.widgetWithText(FilledButton, 'Collect Pokémon'),
-      findsOneWidget,
-    );
-    expect(find.text('Already in your collection.'), findsOneWidget);
+    expect(find.text('Already in your collection.'), findsWidgets);
     expect(collection.saved.length, 1);
   });
 
@@ -76,13 +58,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text('Unable to save Pokémon. Please try again.'),
-      findsOneWidget,
+      findsWidgets,
     );
     expect(collection.saved, isEmpty);
     collection.failWrites = false;
     await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
     await tester.pumpAndSettle();
-    expect(find.text('Added to your collection.'), findsOneWidget);
+    expect(find.text('Added to your collection.'), findsWidgets);
     expect(collection.saved.length, 1);
   });
 

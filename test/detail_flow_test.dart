@@ -16,8 +16,6 @@ void main() {
         collectionRepository: FakeCollectionRepository(),
       ),
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Collect Pokémon'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'pikachu');
     await tester.tap(find.widgetWithText(FilledButton, 'Search'));
     await tester.pumpAndSettle();
@@ -46,8 +44,6 @@ void main() {
         collectionRepository: FakeCollectionRepository(),
       ),
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Collect Pokémon'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '   ');
     await tester.tap(find.widgetWithText(FilledButton, 'Search'));
     await tester.pumpAndSettle();
@@ -64,8 +60,6 @@ void main() {
         collectionRepository: FakeCollectionRepository(),
       ),
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Collect Pokémon'));
-    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'offline');
     await tester.tap(find.widgetWithText(FilledButton, 'Search'));
     await tester.pumpAndSettle();
