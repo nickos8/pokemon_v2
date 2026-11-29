@@ -45,6 +45,9 @@ void main() {
     await openPikachu(tester, FakePokemonRepository(), collection);
     await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('#25 pikachu').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Collect'));
     await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
     await tester.pumpAndSettle();
     expect(find.text('Already in your collection.'), findsWidgets);

@@ -60,9 +60,13 @@ class DetailWidget extends StatelessWidget {
                 BlocConsumer<CollectionBloc, CollectionState>(
                   listener: (context, state) {
                     if (state.message case final message?) {
+                      final collected =
+                          message == 'Added to your collection.' ||
+                          message == 'Already in your collection.';
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(SnackBar(content: Text(message)));
+                      if (collected) Navigator.of(context).pop();
                     }
                   },
                   builder: (context, state) => FilledButton(

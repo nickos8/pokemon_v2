@@ -15,28 +15,29 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  Pokemon? selectedPokemon;
-  final detailKey = GlobalKey();
-
   @override
   void initState() {
     super.initState();
     context.read<CollectionBloc>().add(const CollectionStarted());
   }
 
-  void _selectPokemon(Pokemon pokemon) {
-    setState(() => selectedPokemon = pokemon);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final context = detailKey.currentContext;
-      if (context != null) {
-        Scrollable.ensureVisible(
-          context,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-          alignment: 0.1,
-        );
-      }
-    });
+  void _showDetail(Pokemon pokemon) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.85,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        builder: (context, scrollController) => SingleChildScrollView(
+          controller: scrollController,
+          padding: const EdgeInsets.all(16),
+          child: DetailWidget(pokemon: pokemon),
+        ),
+      ),
+    );
   }
 
   @override
@@ -46,14 +47,19 @@ class _HomePageState extends State<HomePage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          SearchWidget(onSelected: _selectPokemon),
-          const SizedBox(height: 24),
-          KeyedSubtree(
-            key: detailKey,
-            child: DetailWidget(pokemon: selectedPokemon),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: SearchWidget(onSelected: _showDetail),
+            ),
           ),
-          if (selectedPokemon != null) const SizedBox(height: 24),
-          CollectionWidget(onSelected: _selectPokemon),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: CollectionWidget(onSelected: _showDetail),
+            ),
+          ),
         ],
       ),
     );
