@@ -52,6 +52,13 @@ class DetailPage extends StatelessWidget {
         BlocConsumer<CollectionBloc, CollectionState>(
           listener: (context, state) {
             if (state.message case final message?) {
+              final collected =
+                  message == 'Added to your collection.' ||
+                  message == 'Already in your collection.';
+              if (collected) {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                return;
+              }
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
                 ..showSnackBar(SnackBar(content: Text(message)));
