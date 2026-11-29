@@ -39,11 +39,11 @@
 - `GetCollection.call() -> Future<Either<CollectionFailure, List<Pokemon>>>`
 - `openPokemonDatabase() -> Future<Database>`; `PokemonLocalDataSource(Database)`; `PokemonRow.toMap(Pokemon)` / `fromMap(Map<String,Object?>)`.
 
-- [ ] Write tests for insert/read, duplicate preservation, concurrent duplicate requests, null portrait, reopen persistence, and closed-database failure.
-- [ ] Run `flutter test test/features/pokemon/data/collection_repository_test.dart` and confirm failure before implementation.
-- [ ] Implement table version 1 with ID primary key, JSON types, required stats, and nullable portrait. Use an atomic conflict-ignore insert.
-- [ ] Test `CollectPokemon` maps true to `added`, false to `alreadyCollected`, and preserves failures; implement both use cases.
-- [ ] Run full tests; commit scoped files.
+- [x] Write tests for insert/read, duplicate preservation, concurrent duplicate requests, null portrait, reopen persistence, and closed-database failure.
+- [x] Run `flutter test test/features/pokemon/data/collection_repository_test.dart` and confirm failure before implementation.
+- [x] Implement table version 1 with ID primary key, JSON types, required stats, and nullable portrait. Use an atomic conflict-ignore insert.
+- [x] Test `CollectPokemon` maps true to `added`, false to `alreadyCollected`, and preserves failures; implement both use cases.
+- [x] Run full tests; commit scoped files.
 
 ### Task 2: Collection Bloc, UI, and startup
 
@@ -51,17 +51,17 @@
 
 **Interfaces:** `CollectionStarted`, `PokemonCollected(Pokemon)` events; immutable `CollectionState` contains list, loading/saving flags, and optional message. `CollectionBloc(CollectPokemon, GetCollection)`. `MainApp` receives the two domain repositories explicitly and provides search/collection Blocs above navigation.
 
-- [ ] Write failing widget tests for collect→collection, duplicate notice, failed save retry, and no extra API lookup.
-- [ ] Write Bloc tests for load, save, duplicate, and failure retaining previously loaded entries.
-- [ ] Implement detail Collect button, app-bar Collection navigation, and local Collection page. Share one app-level CollectionBloc across routes.
-- [ ] Add async `@preResolve` database initialization and explicit startup error. Regenerate DI with `dart run build_runner build`.
-- [ ] Run `flutter analyze` and `flutter test`; commit scoped files.
+- [x] Write failing widget tests for collect→collection, duplicate notice, failed save retry, and no extra API lookup.
+- [x] Write Bloc tests for load, save, duplicate, and failure retaining previously loaded entries.
+- [x] Implement detail Collect button, app-bar Collection navigation, and local Collection page. Share one app-level CollectionBloc across routes.
+- [x] Add async `@preResolve` database initialization and explicit startup error. Regenerate DI with `dart run build_runner build`.
+- [x] Run `flutter analyze` and `flutter test`; commit scoped files.
 
 ### Task 3: Diagrams and Android persistence verification
 
 **Files:** `docs/search-control-flow.md`, `docs/collect-control-flow.md`, `README.md`, `docs/sqlite-collection-checkpoint.md`.
 
-- [ ] Document actual runtime flow, domain contract vs implementation, named events/states/use cases, validation and failure branches.
-- [ ] Run `dart format lib test`, `flutter analyze`, `flutter test`; all must pass.
-- [ ] Install on emulator, search a Pokémon, collect, inspect Collection, force-stop and restart without clearing app data, and verify the row remains.
-- [ ] Review whole change; fix important findings with regression tests. Record verification evidence and remaining limits; commit without pushing or merging.
+- [x] Document actual runtime flow, domain contract vs implementation, named events/states/use cases, validation and failure branches.
+- [x] Run `dart format lib test`, `flutter analyze`, `flutter test`; all must pass.
+- [x] Install on emulator, search a Pokémon, collect, inspect Collection, force-stop and restart without clearing app data, and verify the row remains.
+- [x] Review whole change; fix important findings with regression tests. Record verification evidence and remaining limits; commit without pushing or merging.

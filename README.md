@@ -8,7 +8,11 @@ Submit an exact Pokémon name, such as `pikachu` or `charmander`, to search Pok�
 
 Search trims spaces and ignores letter case. Typing alone does not search. Unknown names show “Pokémon not found.” Network and service errors show a separate retry message.
 
-Collection, SQLite persistence, editing, and deletion are planned but are not implemented yet.
+Press **Collect** on Detail to store that Pokémon in SQLite. Open **My Collection** using the app-bar collection icon. The collection survives app restarts, and collecting the same ID again does not overwrite it.
+
+SQLite stores ID, name, types, six stats, and the portrait URL. It does not cache image files. Collection reads and writes never call PokéAPI.
+
+Editing and deletion are planned but are not implemented yet.
 
 ## Run
 
@@ -43,11 +47,26 @@ Tests inject fake repositories or mock Dio. They never call the live API.
 - `lib/features/pokemon/presentation/bloc/pokemon_bloc.dart`: search event, states, and request handling; ignores stale results.
 - `lib/features/pokemon/presentation/pages/search_page.dart`: input, search states, and navigation.
 - `lib/features/pokemon/presentation/pages/detail_page.dart`: renders an already-fetched Pokémon.
+- `lib/features/pokemon/domain/repositories/collection_repository.dart`: local collection contract, independent of SQLite.
+- `lib/features/pokemon/domain/usecases/collect_pokemon.dart`: interprets safe-add results as added or already collected.
+- `lib/features/pokemon/domain/usecases/get_collection.dart`: reads saved Pokémon through the collection contract.
+- `lib/features/pokemon/data/datasources/pokemon_database.dart`: opens `pokemon_collection.db`, schema version 1.
+- `lib/features/pokemon/data/datasources/pokemon_local_data_source.dart`: atomic insertion and ordered reads.
+- `lib/features/pokemon/data/models/pokemon_row.dart`: entity-to-SQLite-row mapping.
+- `lib/features/pokemon/data/repositories/collection_repository_impl.dart`: converts storage exceptions into domain failures.
+- `lib/features/pokemon/presentation/bloc/collection_bloc.dart`: processes collection load/save events and emits collection state.
+- `lib/features/pokemon/presentation/pages/collection_page.dart`: displays locally saved entries.
+- `lib/core/di/storage_module.dart`: awaits database opening before application startup.
 
 Dependencies point inward: presentation and data depend on domain. Domain does not import either layer or Flutter. Use case registration lives in the DI module, keeping injectable out of domain.
 
 Generated files (`*.freezed.dart`, `*.g.dart`, `*.config.dart`) must not be edited by hand.
 
-See [the live search control-flow diagram](docs/live-search-flow.md) for the complete API flow, labeled by layer and role.
+## Study diagrams
 
-The older diagrams in `docs/search-flow.md` and `docs/search-full-cycle.md` describe the previous offline milestone, not live search.
+- [Search control flow](docs/search-control-flow.md): Page, event, Bloc, use case, repository contract, API, DTO, state, and screen.
+- [Collect/Add control flow](docs/collect-control-flow.md): domain safe-add contract, SQLite, duplicate handling, collection reload, and persistence.
+
+Both diagrams visibly label DATA, DOMAIN, PRESENTATION, PAGE, BLOC, USE CASE, EVENT, and STATE. Dotted arrows show contracts, not extra runtime calls.
+
+The older diagrams in `docs/search-flow.md` and `docs/search-full-cycle.md` describe the previous offline milestone. `docs/live-search-flow.md` describes the earlier API-only milestone, before collection and startup wiring changed.
