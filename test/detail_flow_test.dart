@@ -17,7 +17,8 @@ void main() {
       ),
     );
     await tester.enterText(find.byType(TextField), 'pikachu');
-    await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+    await tester.tap(find.byTooltip('Search').last);
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     await tester.tap(find.text('#25 pikachu'));
     await tester.pumpAndSettle();
@@ -45,7 +46,8 @@ void main() {
       ),
     );
     await tester.enterText(find.byType(TextField), '   ');
-    await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+    await tester.tap(find.byTooltip('Search').last);
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     expect(find.text('Enter a Pokémon name.'), findsOneWidget);
     expect(repository.calls, 0);
@@ -61,7 +63,8 @@ void main() {
       ),
     );
     await tester.enterText(find.byType(TextField), 'offline');
-    await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+    await tester.tap(find.byTooltip('Search').last);
+    await tester.pumpAndSettle();
     await tester.pumpAndSettle();
     expect(
       find.text('Unable to reach PokéAPI. Please try again.'),

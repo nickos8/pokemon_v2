@@ -1,5 +1,9 @@
 # Pokémon Search: from button tap to result
 
+> Historical: this diagram describes the offline Search milestone and
+> references pages removed by the current dashboard. See
+> [current Search flow](search-control-flow.md).
+
 At startup, `lib/main.dart` connects the page, Bloc, use case, and offline repository. The diagram starts when the user submits a name. File paths are relative to `lib/features/pokemon/`.
 
 ```mermaid

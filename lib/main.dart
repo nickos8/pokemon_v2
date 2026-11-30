@@ -2,12 +2,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/di/injection.dart';
+import 'core/theme/app_theme.dart';
 import 'features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'features/pokemon/domain/repositories/collection_repository.dart';
 import 'features/pokemon/domain/usecases/collect_pokemon.dart';
 import 'features/pokemon/domain/usecases/get_collection.dart';
+import 'features/pokemon/domain/usecases/remove_pokemon_from_collection.dart';
 import 'features/pokemon/domain/usecases/search_pokemon.dart';
-import 'features/pokemon/presentation/bloc/pokemon_bloc.dart';
+import 'features/pokemon/domain/usecases/update_pokemon_stats.dart';
+import 'features/pokemon/presentation/bloc/search_bloc.dart';
 import 'features/pokemon/presentation/bloc/collection_bloc.dart';
 import 'features/pokemon/presentation/pages/home_page.dart';
 
@@ -50,15 +53,21 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => PokemonBloc(SearchPokemon(repository))),
+        BlocProvider(create: (_) => SearchBloc(SearchPokemon(repository))),
         BlocProvider(
           create: (_) => CollectionBloc(
             CollectPokemon(collectionRepository),
             GetCollection(collectionRepository),
+            UpdatePokemonStats(collectionRepository),
+            RemovePokemonFromCollection(collectionRepository),
           ),
         ),
       ],
-      child: const MaterialApp(home: HomePage()),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        home: const HomePage(),
+      ),
     );
   }
 }

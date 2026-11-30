@@ -29,8 +29,8 @@ import 'package:pokemon_app/features/pokemon/domain/repositories/pokemon_reposit
     as _i33;
 import 'package:pokemon_app/features/pokemon/domain/usecases/search_pokemon.dart'
     as _i391;
-import 'package:pokemon_app/features/pokemon/presentation/bloc/pokemon_bloc.dart'
-    as _i758;
+import 'package:pokemon_app/features/pokemon/presentation/bloc/search_bloc.dart'
+    as _i556;
 import 'package:sqflite/sqflite.dart' as _i779;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -62,8 +62,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i391.SearchPokemon>(
       () => networkModule.searchPokemon(gh<_i33.PokemonRepository>()),
     );
-    gh.factory<_i758.PokemonBloc>(
-      () => _i758.PokemonBloc(gh<_i391.SearchPokemon>()),
+    gh.factory<_i556.SearchBloc>(
+      () => _i556.SearchBloc(gh<_i391.SearchPokemon>()),
     );
     return this;
   }

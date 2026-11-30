@@ -4,13 +4,15 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:pokemon_app/features/pokemon/data/datasources/pokemon_database.dart';
+import 'package:pokemon_app/features/pokemon/data/datasources/pokemon_collection_database.dart';
 import 'package:pokemon_app/features/pokemon/data/datasources/pokemon_local_data_source.dart';
 import 'package:pokemon_app/features/pokemon/data/repositories/collection_repository_impl.dart';
 import 'package:pokemon_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokemon_app/features/pokemon/domain/repositories/collection_repository.dart';
 import 'package:pokemon_app/features/pokemon/domain/usecases/collect_pokemon.dart';
 import 'package:pokemon_app/features/pokemon/domain/usecases/get_collection.dart';
+import 'package:pokemon_app/features/pokemon/domain/usecases/remove_pokemon_from_collection.dart';
+import 'package:pokemon_app/features/pokemon/domain/usecases/update_pokemon_stats.dart';
 
 const pikachu = Pokemon(
   apiId: 25,
@@ -35,6 +37,18 @@ const bulbasaur = Pokemon(
   specialDefense: 65,
   speed: 45,
 );
+const editedPikachu = Pokemon(
+  apiId: 25,
+  name: 'pikachu',
+  types: ['electric'],
+  hp: 0,
+  attack: 101,
+  defense: 102,
+  specialAttack: 103,
+  specialDefense: 104,
+  speed: 105,
+  portraitUrl: 'https://example.test/25.png',
+);
 
 Future<List<Pokemon>> savedPokemon(CollectionRepository repository) async =>
     (await GetCollection(repository)()).fold(
@@ -50,7 +64,10 @@ void main() {
   setUp(() async {
     database = await databaseFactoryFfi.openDatabase(
       inMemoryDatabasePath,
-      options: OpenDatabaseOptions(version: 1, onCreate: createPokemonTables),
+      options: OpenDatabaseOptions(
+        version: 1,
+        onCreate: createPokemonCollectionTables,
+      ),
     );
     repository = CollectionRepositoryImpl(PokemonLocalDataSource(database));
   });
@@ -83,6 +100,78 @@ void main() {
     );
     expect(await savedPokemon(repository), [pikachu]);
   });
+
+  test(
+    'update writes all six stats but preserves identity and other rows',
+    () async {
+      await CollectPokemon(repository)(pikachu);
+      await CollectPokemon(repository)(bulbasaur);
+      const attemptedIdentityChange = Pokemon(
+        apiId: 25,
+        name: 'not the official name',
+        types: ['fire'],
+        portraitUrl: 'https://example.test/wrong.png',
+        hp: 0,
+        attack: 101,
+        defense: 102,
+        specialAttack: 103,
+        specialDefense: 104,
+        speed: 105,
+      );
+      expect(
+        await UpdatePokemonStats(repository)(attemptedIdentityChange),
+        const Right(true),
+      );
+      expect(await savedPokemon(repository), [bulbasaur, editedPikachu]);
+    },
+  );
+
+  test('collecting a duplicate preserves local stat edits', () async {
+    await CollectPokemon(repository)(pikachu);
+    await UpdatePokemonStats(repository)(editedPikachu);
+    expect(
+      await CollectPokemon(repository)(pikachu),
+      const Right(CollectResult.alreadyCollected),
+    );
+    expect(await savedPokemon(repository), [editedPikachu]);
+  });
+
+  test('saving unchanged stats still matches the saved row', () async {
+    await CollectPokemon(repository)(pikachu);
+    expect(await UpdatePokemonStats(repository)(pikachu), const Right(true));
+    expect(await savedPokemon(repository), [pikachu]);
+  });
+
+  test(
+    'removal affects only the selected ID and permits collecting it again',
+    () async {
+      await CollectPokemon(repository)(pikachu);
+      await CollectPokemon(repository)(bulbasaur);
+      expect(
+        await RemovePokemonFromCollection(repository)(25),
+        const Right(true),
+      );
+      expect(await savedPokemon(repository), [bulbasaur]);
+      expect(
+        await CollectPokemon(repository)(pikachu),
+        const Right(CollectResult.added),
+      );
+      expect(await savedPokemon(repository), [bulbasaur, pikachu]);
+    },
+  );
+
+  test(
+    'mutations on missing IDs neither create nor remove other rows',
+    () async {
+      await CollectPokemon(repository)(bulbasaur);
+      expect(await UpdatePokemonStats(repository)(pikachu), const Right(false));
+      expect(
+        await RemovePokemonFromCollection(repository)(25),
+        const Right(false),
+      );
+      expect(await savedPokemon(repository), [bulbasaur]);
+    },
+  );
 
   test(
     'concurrent duplicate inserts produce exactly one added result',
@@ -118,7 +207,7 @@ void main() {
   );
 
   test(
-    'closed database returns storage failure on both save and read',
+    'closed database returns storage failure on reads and every mutation',
     () async {
       await database.close();
       expect(
@@ -129,11 +218,19 @@ void main() {
         await GetCollection(repository)(),
         const Left(CollectionFailure.storageUnavailable),
       );
+      expect(
+        await UpdatePokemonStats(repository)(editedPikachu),
+        const Left(CollectionFailure.storageUnavailable),
+      );
+      expect(
+        await RemovePokemonFromCollection(repository)(25),
+        const Left(CollectionFailure.storageUnavailable),
+      );
     },
   );
 
   test(
-    'saved Pokémon survive closing and reopening the file database',
+    'edited stats and removals persist after reopening the file database',
     () async {
       final directory = await Directory.systemTemp.createTemp(
         'pokemon_collection_test_',
@@ -144,22 +241,25 @@ void main() {
           file,
           options: OpenDatabaseOptions(
             version: 1,
-            onCreate: createPokemonTables,
+            onCreate: createPokemonCollectionTables,
           ),
         );
         var repo = CollectionRepositoryImpl(PokemonLocalDataSource(db));
         await CollectPokemon(repo)(pikachu);
+        await CollectPokemon(repo)(bulbasaur);
+        await UpdatePokemonStats(repo)(editedPikachu);
+        await RemovePokemonFromCollection(repo)(1);
         await db.close();
         db = await databaseFactoryFfi.openDatabase(
           file,
           options: OpenDatabaseOptions(
             version: 1,
-            onCreate: createPokemonTables,
+            onCreate: createPokemonCollectionTables,
           ),
         );
         try {
           repo = CollectionRepositoryImpl(PokemonLocalDataSource(db));
-          expect(await savedPokemon(repo), [pikachu]);
+          expect(await savedPokemon(repo), [editedPikachu]);
         } finally {
           await db.close();
         }

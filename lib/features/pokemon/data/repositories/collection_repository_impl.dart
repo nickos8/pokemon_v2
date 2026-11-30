@@ -27,4 +27,22 @@ class CollectionRepositoryImpl implements CollectionRepository {
       return const Left(CollectionFailure.storageUnavailable);
     }
   }
+
+  @override
+  Future<Either<CollectionFailure, bool>> updateStats(Pokemon pokemon) async {
+    try {
+      return Right(await local.updateStats(pokemon));
+    } catch (_) {
+      return const Left(CollectionFailure.storageUnavailable);
+    }
+  }
+
+  @override
+  Future<Either<CollectionFailure, bool>> remove(int apiId) async {
+    try {
+      return Right(await local.remove(apiId));
+    } catch (_) {
+      return const Left(CollectionFailure.storageUnavailable);
+    }
+  }
 }

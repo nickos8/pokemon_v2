@@ -1,5 +1,10 @@
 # Live Pokémon Search: full control flow
 
+> Historical: this diagram describes the API-only milestone before the
+> widget dashboard refactor. It references deleted page files. See the
+> [current Search flow](search-control-flow.md) and
+> [current Collect/Add flow](collect-control-flow.md).
+
 This diagram describes the API version, not the older offline demo.
 Paths inside the feature begin at `lib/features/pokemon/`.
 Colors identify layers; each box also names its role for black-and-white viewing.

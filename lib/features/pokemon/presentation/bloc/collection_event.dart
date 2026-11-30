@@ -12,3 +12,13 @@ class PokemonCollected extends CollectionEvent {
   const PokemonCollected(this.pokemon);
   final Pokemon pokemon;
 }
+
+class PokemonStatsUpdated extends CollectionEvent {
+  const PokemonStatsUpdated(this.pokemon);
+  final Pokemon pokemon;
+}
+
+class PokemonRemoved extends CollectionEvent {
+  const PokemonRemoved(this.apiId);
+  final int apiId;
+}

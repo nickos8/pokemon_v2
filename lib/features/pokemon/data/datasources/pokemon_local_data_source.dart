@@ -27,4 +27,30 @@ class PokemonLocalDataSource {
     );
     return List.unmodifiable(rows.map(PokemonRow.fromMap));
   }
+
+  Future<bool> updateStats(Pokemon pokemon) async {
+    final count = await database.update(
+      'collected_pokemon',
+      {
+        'hp': pokemon.hp,
+        'attack': pokemon.attack,
+        'defense': pokemon.defense,
+        'special_attack': pokemon.specialAttack,
+        'special_defense': pokemon.specialDefense,
+        'speed': pokemon.speed,
+      },
+      where: 'api_id = ?',
+      whereArgs: [pokemon.apiId],
+    );
+    return count == 1;
+  }
+
+  Future<bool> remove(int apiId) async {
+    final count = await database.delete(
+      'collected_pokemon',
+      where: 'api_id = ?',
+      whereArgs: [apiId],
+    );
+    return count == 1;
+  }
 }

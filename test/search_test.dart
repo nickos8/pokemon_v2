@@ -16,7 +16,7 @@ void main() {
     await tester.enterText(find.byType(TextField), ' PIKACHU ');
     await tester.pumpAndSettle();
     expect(find.text('#25 pikachu'), findsNothing);
-    await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+    await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
     expect(find.text('#25 pikachu'), findsOneWidget);
   });

@@ -1,4 +1,4 @@
-part of 'pokemon_bloc.dart';
+part of 'search_bloc.dart';
 
 sealed class SearchState {
   const SearchState();

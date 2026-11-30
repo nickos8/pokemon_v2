@@ -1,5 +1,9 @@
 # What happens when I press Search?
 
+> Historical: this diagram describes the offline Search milestone and
+> references pages removed by the current dashboard. See
+> [current Search flow](search-control-flow.md).
+
 This diagram traces the offline Search milestone. Typing changes the text field; only submitting starts the lookup.
 
 ```mermaid

@@ -1,13 +1,16 @@
 import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart';
 
-Future<Database> openPokemonDatabase() async => openDatabase(
+Future<Database> openPokemonCollectionDatabase() async => openDatabase(
   path.join(await getDatabasesPath(), 'pokemon_collection.db'),
   version: 1,
-  onCreate: createPokemonTables,
+  onCreate: createPokemonCollectionTables,
 );
 
-Future<void> createPokemonTables(Database database, int version) async {
+Future<void> createPokemonCollectionTables(
+  Database database,
+  int version,
+) async {
   await database.execute('''
     CREATE TABLE collected_pokemon (
       api_id INTEGER PRIMARY KEY,

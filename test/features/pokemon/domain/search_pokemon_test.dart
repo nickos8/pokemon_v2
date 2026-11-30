@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pokemon_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokemon_app/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:pokemon_app/features/pokemon/domain/usecases/search_pokemon.dart';
-import 'package:pokemon_app/features/pokemon/presentation/bloc/pokemon_bloc.dart';
+import 'package:pokemon_app/features/pokemon/presentation/bloc/search_bloc.dart';
 
 class PendingRepository implements PokemonRepository {
   final calls = <String, Completer<Either<SearchFailure, Pokemon>>>{};
@@ -20,7 +20,7 @@ class PendingRepository implements PokemonRepository {
 void main() {
   test('older responses do not overwrite a newer search', () async {
     final repository = PendingRepository();
-    final bloc = PokemonBloc(SearchPokemon(repository));
+    final bloc = SearchBloc(SearchPokemon(repository));
     addTearDown(bloc.close);
     bloc.add(const SearchSubmitted('pikachu'));
     await Future<void>.delayed(Duration.zero);

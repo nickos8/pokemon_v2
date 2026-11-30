@@ -5,12 +5,12 @@ import '../../domain/entities/pokemon.dart';
 import '../../domain/repositories/pokemon_repository.dart';
 import '../../domain/usecases/search_pokemon.dart';
 
-part 'pokemon_event.dart';
-part 'pokemon_state.dart';
+part 'search_event.dart';
+part 'search_state.dart';
 
 @injectable
-class PokemonBloc extends Bloc<SearchSubmitted, SearchState> {
-  PokemonBloc(SearchPokemon search) : super(SearchIdle()) {
+class SearchBloc extends Bloc<SearchSubmitted, SearchState> {
+  SearchBloc(SearchPokemon search) : super(SearchIdle()) {
     int requestId = 0;
     on<SearchSubmitted>((event, emit) async {
       final id = ++requestId;

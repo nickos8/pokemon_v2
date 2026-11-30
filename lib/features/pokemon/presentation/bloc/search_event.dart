@@ -1,4 +1,4 @@
-part of 'pokemon_bloc.dart';
+part of 'search_bloc.dart';
 
 class SearchSubmitted {
   const SearchSubmitted(this.name);
