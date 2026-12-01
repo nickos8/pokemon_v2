@@ -15,10 +15,10 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), ' PIKACHU ');
     await tester.pumpAndSettle();
-    expect(find.text('#25 pikachu'), findsNothing);
+    expect(find.text('pikachu'), findsNothing);
     await tester.tap(find.byTooltip('Search'));
     await tester.pumpAndSettle();
-    expect(find.text('#25 pikachu'), findsOneWidget);
+    expect(find.text('pikachu'), findsOneWidget);
   });
 
   testWidgets('does not treat a partial name as an exact match', (

@@ -56,7 +56,7 @@ class PokemonListTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '#${pokemon.apiId} ${pokemon.name}',
+                      pokemon.name,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),

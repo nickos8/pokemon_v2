@@ -52,6 +52,15 @@ class CollectionBloc extends Bloc<CollectionEvent, CollectionState> {
             failureMessage: 'Unable to remove Pokémon. Please try again.',
             reloadFailureMessage: 'Removed, but unable to reload collection. Tap Reload to retry.',
           );
+        case CollectionMessageCleared():
+          emit(
+            CollectionState(
+              pokemon: state.pokemon,
+              isLoading: state.isLoading,
+              isSaving: state.isSaving,
+              needsReload: state.needsReload,
+            ),
+          );
       }
     }, transformer: (events, mapper) => events.asyncExpand(mapper));
   }
