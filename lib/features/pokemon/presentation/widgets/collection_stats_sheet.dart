@@ -53,9 +53,17 @@ class CollectionStatsSheet extends StatelessWidget {
             .cast<Pokemon?>()
             .firstWhere((_) => true, orElse: () => null);
         if (current == null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (context.mounted) Navigator.of(context).maybePop();
-          });
+          void tryPop() {
+            if (!context.mounted) return;
+            final route = ModalRoute.of(context);
+            if (route?.isCurrent ?? false) {
+              Navigator.of(context).pop();
+            } else if (route != null && route.isActive) {
+              WidgetsBinding.instance.addPostFrameCallback((_) => tryPop());
+            }
+          }
+
+          WidgetsBinding.instance.addPostFrameCallback((_) => tryPop());
           return const SizedBox.shrink();
         }
         final stats = <(String, int)>[
