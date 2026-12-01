@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/entities/pokemon.dart';
 import '../bloc/collection_bloc.dart';
 import 'collection_pokemon_tile.dart';
 import 'collection_stats_sheet.dart';
