@@ -62,7 +62,7 @@ Future<void> openPikachu(
   await tester.tap(find.byTooltip('Search').last);
       await tester.pumpAndSettle();
   await tester.pumpAndSettle();
-  await tester.tap(find.text('#25 pikachu'));
+  await tester.tap(find.text('pikachu').last);
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.widgetWithText(FilledButton, 'Collect'));
 }
@@ -77,7 +77,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
       await tester.pumpAndSettle();
       expect(find.text('Added to your collection.'), findsWidgets);
-      expect(find.text('#25 pikachu'), findsWidgets);
+      expect(find.text('pikachu'), findsWidgets);
       expect(find.text('ELECTRIC'), findsWidgets);
       expect(collection.saved.length, 1);
       expect(catalog.calls, 1);
@@ -91,7 +91,7 @@ void main() {
     await openPikachu(tester, FakePokemonRepository(), collection);
     await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
     await tester.pumpAndSettle();
-    final pikachu = find.text('#25 pikachu').last;
+    final pikachu = find.text('pikachu').last;
     await tester.ensureVisible(pikachu);
     await tester.pumpAndSettle();
     await tester.tap(pikachu);
@@ -160,7 +160,7 @@ void main() {
         'Speed': '90',
       };
       expect(find.byType(TextFormField), findsNWidgets(6));
-      expect(find.text('#25 PIKACHU'), findsOneWidget);
+      expect(find.text('PIKACHU'), findsOneWidget);
       for (final entry in original.entries) {
         final field = find.descendant(
           of: find.widgetWithText(TextFormField, entry.key),
@@ -197,7 +197,7 @@ void main() {
         ),
       );
       expect(catalog.calls, 0);
-      await tester.tap(find.text('#25 pikachu'));
+      await tester.tap(find.text('pikachu').last);
       await tester.pumpAndSettle();
       expect(find.text('105'), findsWidgets);
     },
@@ -281,14 +281,14 @@ void main() {
       expect(collection.writeCalls, 0);
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await tester.pumpAndSettle();
-      expect(find.text('#25 pikachu'), findsOneWidget);
+      expect(find.text('pikachu'), findsOneWidget);
       expect(collection.writeCalls, 0);
       await tester.tap(find.byTooltip('Remove pikachu'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pumpAndSettle();
-      expect(find.text('#25 pikachu'), findsNothing);
-      expect(find.text('#1 bulbasaur'), findsOneWidget);
+      expect(find.text('pikachu'), findsNothing);
+      expect(find.text('bulbasaur'), findsOneWidget);
       expect(find.text('Removed from your collection.'), findsOneWidget);
       expect(collection.saved.keys, [1]);
       expect(catalog.calls, 0);
@@ -309,7 +309,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pumpAndSettle();
-      expect(find.text('#25 pikachu'), findsOneWidget);
+      expect(find.text('pikachu'), findsOneWidget);
       expect(
         find.text('Unable to remove Pokémon. Please try again.'),
         findsOneWidget,
@@ -319,7 +319,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pumpAndSettle();
-      expect(find.text('#25 pikachu'), findsNothing);
+      expect(find.text('pikachu'), findsNothing);
       expect(
         find.text('No collected Pokémon yet. Search and collect one!'),
         findsOneWidget,
@@ -353,7 +353,7 @@ void main() {
         findsNothing,
       );
       await tester.tap(
-        find.descendant(of: search, matching: find.text('#25 pikachu')),
+        find.descendant(of: search, matching: find.text('pikachu')).last,
       );
       await tester.pumpAndSettle();
       expect(find.text('55'), findsOneWidget);
@@ -371,7 +371,7 @@ void main() {
       expect(catalog.calls, 1);
       final collectionTile = find.descendant(
         of: find.byType(CollectionWidget),
-        matching: find.text('#25 pikachu'),
+        matching: find.text('pikachu'),
       );
       await tester.ensureVisible(collectionTile);
       await tester.pumpAndSettle();

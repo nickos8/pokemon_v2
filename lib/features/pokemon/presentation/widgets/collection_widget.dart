@@ -26,7 +26,7 @@ class CollectionWidget extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Remove Pokémon?'),
         content: Text(
-          'Remove #${pokemon.apiId} ${pokemon.name} from your collection? '
+          'Remove ${pokemon.name} from your collection? '
           'This removes only your saved entry. You can collect it again later.',
         ),
         actions: [

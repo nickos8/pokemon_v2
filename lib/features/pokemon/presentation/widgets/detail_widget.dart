@@ -67,7 +67,7 @@ class DetailWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  '#${selected.apiId} ${selected.name.toUpperCase()}',
+                  selected.name.toUpperCase(),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

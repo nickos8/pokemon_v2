@@ -20,8 +20,9 @@ void main() {
     await tester.tap(find.byTooltip('Search').last);
     await tester.pumpAndSettle();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('#25 pikachu'));
+    await tester.tap(find.text('pikachu').last);
     await tester.pumpAndSettle();
+    expect(find.text('PIKACHU'), findsOneWidget);
     expect(find.text('ELECTRIC'), findsOneWidget);
     for (final label in [
       'HP',

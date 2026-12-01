@@ -83,7 +83,7 @@ class _EditPokemonStatsDialogState extends State<EditPokemonStatsDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('#${pokemon.apiId} ${pokemon.name.toUpperCase()}'),
+                Text(pokemon.name.toUpperCase()),
                 Text(pokemon.types.join(' / ').toUpperCase()),
                 const SizedBox(height: 8),
                 const Text('Changes affect only your collection.'),
