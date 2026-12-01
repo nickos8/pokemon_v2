@@ -37,13 +37,6 @@ class _SearchWidgetState extends State<SearchWidget> {
           'Search',
           style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
         ),
-        const SizedBox(height: 4),
-        Text(
-          'Find a Pokémon by exact name.',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
         const SizedBox(height: 16),
         TextField(
           controller: controller,
@@ -51,7 +44,6 @@ class _SearchWidgetState extends State<SearchWidget> {
           onSubmitted: (_) => submit(),
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-            labelText: 'Pokémon name',
             hintText: 'e.g. pikachu',
             prefixIcon: const Icon(Icons.catching_pokemon),
             suffixIcon: IconButton(

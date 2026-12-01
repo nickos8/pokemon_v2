@@ -22,3 +22,7 @@ class PokemonRemoved extends CollectionEvent {
   const PokemonRemoved(this.apiId);
   final int apiId;
 }
+
+class CollectionMessageCleared extends CollectionEvent {
+  const CollectionMessageCleared();
+}

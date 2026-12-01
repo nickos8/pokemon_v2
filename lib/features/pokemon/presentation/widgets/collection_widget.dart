@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,8 +7,38 @@ import '../bloc/collection_bloc.dart';
 import 'collection_pokemon_tile.dart';
 import 'collection_stats_sheet.dart';
 
-class CollectionWidget extends StatelessWidget {
+class CollectionWidget extends StatefulWidget {
   const CollectionWidget({super.key});
+
+  @override
+  State<CollectionWidget> createState() => _CollectionWidgetState();
+}
+
+class _CollectionWidgetState extends State<CollectionWidget> {
+  Timer? _messageTimer;
+  String? _lastMessage;
+
+  @override
+  void dispose() {
+    _messageTimer?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleMessageClear(String message) {
+    if (_lastMessage == message) return;
+    _lastMessage = message;
+    _messageTimer?.cancel();
+    _messageTimer = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      context.read<CollectionBloc>().add(const CollectionMessageCleared());
+    });
+  }
+
+  void _clearMessageTimer() {
+    _messageTimer?.cancel();
+    _messageTimer = null;
+    _lastMessage = null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,12 +58,6 @@ class CollectionWidget extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  Text(
-                    'Your saved Pokémon, stored locally.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -44,7 +70,15 @@ class CollectionWidget extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        BlocBuilder<CollectionBloc, CollectionState>(
+        BlocConsumer<CollectionBloc, CollectionState>(
+          listener: (context, state) {
+            final message = state.message;
+            if (message == null) {
+              _clearMessageTimer();
+            } else {
+              _scheduleMessageClear(message);
+            }
+          },
           builder: (context, state) {
             if (state.isLoading) {
               return const Padding(
@@ -70,13 +104,28 @@ class CollectionWidget extends StatelessWidget {
                         .read<CollectionBloc>()
                         .add(const CollectionStarted()),
                   ),
-                if (state.message case final message?)
-                  _StatusBanner(
-                    icon: Icons.info_outline,
-                    message: message,
-                    color: theme.colorScheme.surfaceContainerHighest,
-                    foreground: theme.colorScheme.onSurfaceVariant,
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SizeTransition(
+                      sizeFactor: animation,
+                      axisAlignment: -1,
+                      child: child,
+                    ),
                   ),
+                  child: state.message == null
+                      ? const SizedBox.shrink()
+                      : _StatusBanner(
+                          key: ValueKey(state.message),
+                          icon: Icons.info_outline,
+                          message: state.message!,
+                          color: theme.colorScheme.surfaceContainerHighest,
+                          foreground: theme.colorScheme.onSurfaceVariant,
+                        ),
+                ),
                 if (state.pokemon.isEmpty)
                   Container(
                     width: double.infinity,
@@ -151,12 +200,14 @@ class CollectionWidget extends StatelessWidget {
 
 class _StatusBanner extends StatelessWidget {
   const _StatusBanner({
+    super.key,
     required this.icon,
     required this.message,
     required this.color,
     required this.foreground,
     this.actionLabel,
     this.onAction,
+    this.onDismiss,
   });
 
   final IconData icon;
@@ -165,6 +216,7 @@ class _StatusBanner extends StatelessWidget {
   final Color foreground;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +248,15 @@ class _StatusBanner extends StatelessWidget {
               child: Text(actionLabel!),
             ),
           ],
+          if (onDismiss != null)
+            IconButton(
+              tooltip: 'Dismiss message',
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+              onPressed: onDismiss,
+              icon: Icon(Icons.close, color: foreground, size: 18),
+            ),
         ],
       ),
     );

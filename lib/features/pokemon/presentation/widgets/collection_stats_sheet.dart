@@ -17,6 +17,7 @@ class CollectionStatsSheet extends StatelessWidget {
     );
     if (updated == null || !context.mounted) return;
     context.read<CollectionBloc>().add(PokemonStatsUpdated(updated));
+    if (context.mounted) Navigator.of(context).pop();
   }
 
   Future<void> _remove(BuildContext context, Pokemon current) async {
@@ -41,6 +42,7 @@ class CollectionStatsSheet extends StatelessWidget {
     );
     if (confirmed != true || !context.mounted) return;
     context.read<CollectionBloc>().add(PokemonRemoved(current.apiId));
+    if (context.mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -210,10 +212,15 @@ class _StatRow extends StatelessWidget {
         const SizedBox(height: 6),
         ClipRRect(
           borderRadius: BorderRadius.circular(999),
-          child: LinearProgressIndicator(
-            value: normalized,
-            minHeight: 8,
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: normalized),
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value,
+              minHeight: 8,
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            ),
           ),
         ),
       ],

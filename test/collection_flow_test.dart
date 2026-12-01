@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pokemon_app/features/pokemon/domain/entities/pokemon.dart';
+import 'package:pokemon_app/features/pokemon/presentation/widgets/collection_stats_sheet.dart';
 import 'package:pokemon_app/features/pokemon/presentation/widgets/collection_widget.dart';
 import 'package:pokemon_app/features/pokemon/presentation/widgets/search_widget.dart';
 import 'package:pokemon_app/main.dart';
@@ -387,7 +388,9 @@ void main() {
         find.text('Unable to remove Pokémon. Please try again.'),
         findsOneWidget,
       );
+      expect(find.byType(CollectionStatsSheet), findsNothing);
       collection.failRemovals = false;
+      await openPikachuSheet(tester);
       await tapSheetButton(tester, 'Delete');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
@@ -480,7 +483,9 @@ void main() {
     await saveStats(tester);
     expect(find.byType(AlertDialog), findsNothing);
     expect(collection.saved[25]!.hp, 100);
+    expect(find.byType(CollectionStatsSheet), findsNothing);
 
+    await openPikachuSheet(tester);
     final editButton = find.widgetWithText(FilledButton, 'Edit');
     expect(tester.widget<FilledButton>(editButton).onPressed, isNull);
 
