@@ -79,7 +79,7 @@ class _HomePageState extends State<HomePage> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),
-                child: CollectionWidget(onSelected: _showDetail),
+                child: CollectionWidget(),
               ),
             ),
           ],

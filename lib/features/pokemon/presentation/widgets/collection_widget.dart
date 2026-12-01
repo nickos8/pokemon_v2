@@ -4,11 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/pokemon.dart';
 import '../bloc/collection_bloc.dart';
 import 'collection_pokemon_tile.dart';
+import 'collection_stats_sheet.dart';
 
 class CollectionWidget extends StatelessWidget {
-  const CollectionWidget({super.key, required this.onSelected});
-
-  final ValueChanged<Pokemon> onSelected;
+  const CollectionWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +126,18 @@ class CollectionWidget extends StatelessWidget {
                         pokemon: pokemon,
                         onTap: state.isSaving
                             ? null
-                            : () => onSelected(pokemon),
+                            : () {
+                                final bloc = context.read<CollectionBloc>();
+                                showModalBottomSheet<void>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  useSafeArea: true,
+                                  builder: (_) => BlocProvider.value(
+                                    value: bloc,
+                                    child: CollectionStatsSheet(pokemon: pokemon),
+                                  ),
+                                );
+                              },
                       );
                     },
                   ),

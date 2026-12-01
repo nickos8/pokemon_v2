@@ -31,12 +31,37 @@ Future<void> showCollection(
   await tester.pumpAndSettle();
 }
 
+Future<void> closeSheetIfOpen(WidgetTester tester) async {
+  final sheet = find.byType(BottomSheet);
+  if (sheet.evaluate().isNotEmpty) {
+    Navigator.of(tester.element(sheet.last)).pop();
+    await tester.pumpAndSettle();
+  }
+}
+
+Future<void> openPikachuSheet(WidgetTester tester) async {
+  await closeSheetIfOpen(tester);
+  final card = find.descendant(
+    of: find.byType(CollectionWidget),
+    matching: find.text('pikachu'),
+  );
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.tap(card);
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapSheetButton(WidgetTester tester, String label) async {
+  final button = find.widgetWithText(FilledButton, label);
+  await tester.ensureVisible(button.last);
+  await tester.pumpAndSettle();
+  await tester.tap(button.last);
+  await tester.pumpAndSettle();
+}
+
 Future<void> editPikachuStats(WidgetTester tester) async {
-  final button = find.byTooltip('Edit stats for pikachu');
-  await tester.ensureVisible(button);
-  await tester.pumpAndSettle();
-  await tester.tap(button);
-  await tester.pumpAndSettle();
+  await openPikachuSheet(tester);
+  await tapSheetButton(tester, 'Edit');
 }
 
 Future<void> enterStat(WidgetTester tester, String label, String value) async {
@@ -97,6 +122,23 @@ void main() {
     expect(find.text('HP'), findsNothing);
   });
 
+  testWidgets('collection card tap opens stats bottom sheet with actions', (
+    tester,
+  ) async {
+    final collection = FakeCollectionRepository()..saved[25] = savedPikachu;
+    await showCollection(tester, collection, FakePokemonRepository());
+    await openPikachuSheet(tester);
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('PIKACHU'), findsWidgets);
+    expect(find.text('HP'), findsWidgets);
+    expect(find.text('35'), findsWidgets);
+    expect(find.widgetWithText(FilledButton, 'Edit'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Delete'), findsOneWidget);
+
+    await tapSheetButton(tester, 'Edit');
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
   testWidgets('duplicate collect displays notice and keeps one entry', (
     tester,
   ) async {
@@ -104,7 +146,12 @@ void main() {
     await openPikachu(tester, FakePokemonRepository(), collection);
     await tester.tap(find.widgetWithText(FilledButton, 'Collect'));
     await tester.pumpAndSettle();
-    final pikachu = find.text('pikachu').last;
+    final pikachu = find
+        .descendant(
+          of: find.byType(SearchWidget),
+          matching: find.text('pikachu'),
+        )
+        .last;
     await tester.ensureVisible(pikachu);
     await tester.pumpAndSettle();
     await tester.tap(pikachu);
@@ -149,7 +196,10 @@ void main() {
       findsOneWidget,
     );
     collection.failReads = false;
-    await tester.tap(find.byTooltip('Reload collection'));
+    final reload = find.byTooltip('Reload collection');
+    await tester.ensureVisible(reload);
+    await tester.pumpAndSettle();
+    await tester.tap(reload);
     await tester.pumpAndSettle();
     expect(
       find.text('No collected Pokémon yet. Search and collect one!'),
@@ -173,7 +223,13 @@ void main() {
         'Speed': '90',
       };
       expect(find.byType(TextFormField), findsNWidgets(6));
-      expect(find.text('PIKACHU'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('PIKACHU'),
+        ),
+        findsOneWidget,
+      );
       for (final entry in original.entries) {
         final field = find.descendant(
           of: find.widgetWithText(TextFormField, entry.key),
@@ -210,8 +266,8 @@ void main() {
         ),
       );
       expect(catalog.calls, 0);
-      await tester.tap(find.text('pikachu').last);
-      await tester.pumpAndSettle();
+      await closeSheetIfOpen(tester);
+      await openPikachuSheet(tester);
       expect(find.text('105'), findsWidgets);
     },
   );
@@ -288,19 +344,25 @@ void main() {
         ..saved[1] = const Pokemon(apiId: 1, name: 'bulbasaur');
       final catalog = FakePokemonRepository();
       await showCollection(tester, collection, catalog);
-      await tester.tap(find.byTooltip('Remove pikachu'));
-      await tester.pumpAndSettle();
+      await openPikachuSheet(tester);
+      await tapSheetButton(tester, 'Delete');
       expect(find.text('Remove Pokémon?'), findsOneWidget);
       expect(collection.writeCalls, 0);
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await tester.pumpAndSettle();
-      expect(find.text('pikachu'), findsOneWidget);
+      expect(find.text('pikachu'), findsWidgets);
       expect(collection.writeCalls, 0);
-      await tester.tap(find.byTooltip('Remove pikachu'));
+      await tapSheetButton(tester, 'Delete');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pumpAndSettle();
-      expect(find.text('pikachu'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CollectionWidget),
+          matching: find.text('pikachu'),
+        ),
+        findsNothing,
+      );
       expect(find.text('bulbasaur'), findsOneWidget);
       expect(find.text('Removed from your collection.'), findsOneWidget);
       expect(collection.saved.keys, [1]);
@@ -315,24 +377,28 @@ void main() {
         ..saved[25] = savedPikachu
         ..failRemovals = true;
       await showCollection(tester, collection, FakePokemonRepository());
-      final removeButton = find.byTooltip('Remove pikachu');
-      await tester.ensureVisible(removeButton);
-      await tester.pumpAndSettle();
-      await tester.tap(removeButton);
+      await openPikachuSheet(tester);
+      await tapSheetButton(tester, 'Delete');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pumpAndSettle();
-      expect(find.text('pikachu'), findsOneWidget);
+      expect(find.text('pikachu'), findsWidgets);
       expect(
         find.text('Unable to remove Pokémon. Please try again.'),
         findsOneWidget,
       );
       collection.failRemovals = false;
-      await tester.tap(find.byTooltip('Remove pikachu'));
+      await tapSheetButton(tester, 'Delete');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
       await tester.pumpAndSettle();
-      expect(find.text('pikachu'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CollectionWidget),
+          matching: find.text('pikachu'),
+        ),
+        findsNothing,
+      );
       expect(
         find.text('No collected Pokémon yet. Search and collect one!'),
         findsOneWidget,
@@ -349,8 +415,14 @@ void main() {
       await editPikachuStats(tester);
       await enterStat(tester, 'Attack', '777');
       await saveStats(tester);
+      await closeSheetIfOpen(tester);
+      await tester.ensureVisible(find.byType(TextField));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'pikachu');
-      await tester.tap(find.byTooltip('Search').last);
+      final searchButton = find.byTooltip('Search').last;
+      await tester.ensureVisible(searchButton);
+      await tester.pumpAndSettle();
+      await tester.tap(searchButton);
       await tester.pumpAndSettle();
       await tester.pumpAndSettle();
       final search = find.byType(SearchWidget);
@@ -365,9 +437,12 @@ void main() {
         find.descendant(of: search, matching: find.byTooltip('Remove pikachu')),
         findsNothing,
       );
-      await tester.tap(
-        find.descendant(of: search, matching: find.text('pikachu')).last,
-      );
+      final searchResult = find
+          .descendant(of: search, matching: find.text('pikachu'))
+          .last;
+      await tester.ensureVisible(searchResult);
+      await tester.pumpAndSettle();
+      await tester.tap(searchResult);
       await tester.pumpAndSettle();
       expect(find.text('55'), findsOneWidget);
       expect(
@@ -403,23 +478,45 @@ void main() {
     await enterStat(tester, 'HP', '100');
     collection.failReads = true;
     await saveStats(tester);
-    final editButton = find.widgetWithIcon(IconButton, Icons.edit_outlined);
-    expect(tester.widget<IconButton>(editButton).onPressed, isNull);
     expect(find.byType(AlertDialog), findsNothing);
     expect(collection.saved[25]!.hp, 100);
 
-    await tester.tap(find.byTooltip('Reload collection'));
+    final editButton = find.widgetWithText(FilledButton, 'Edit');
+    expect(tester.widget<FilledButton>(editButton).onPressed, isNull);
+
+    await closeSheetIfOpen(tester);
+    final reload = find.byTooltip('Reload collection');
+    await tester.ensureVisible(reload);
+    await tester.pumpAndSettle();
+    await tester.tap(reload);
     await tester.pumpAndSettle();
     expect(
       find.text('Unable to load collection. Please try again.'),
       findsOneWidget,
     );
-    expect(tester.widget<IconButton>(editButton).onPressed, isNull);
+
+    await openPikachuSheet(tester);
+    expect(
+      tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Edit'))
+          .onPressed,
+      isNull,
+    );
+    await closeSheetIfOpen(tester);
+
     collection.failReads = false;
-    await tester.tap(find.byTooltip('Reload collection'));
+    final reloadAgain = find.byTooltip('Reload collection');
+    await tester.ensureVisible(reloadAgain);
     await tester.pumpAndSettle();
-    expect(tester.widget<IconButton>(editButton).onPressed, isNotNull);
-    await editPikachuStats(tester);
+    await tester.tap(reloadAgain);
+    await tester.pumpAndSettle();
+
+    await openPikachuSheet(tester);
+    expect(
+      tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Edit'))
+          .onPressed,
+      isNotNull,
+    );
+    await tapSheetButton(tester, 'Edit');
     expect(find.text('100'), findsWidgets);
     await enterStat(tester, 'Attack', '200');
     await saveStats(tester);
