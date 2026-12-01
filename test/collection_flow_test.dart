@@ -78,11 +78,24 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Added to your collection.'), findsWidgets);
       expect(find.text('pikachu'), findsWidgets);
-      expect(find.text('ELECTRIC'), findsWidgets);
+      expect(find.text('ELECTRIC'), findsNothing);
       expect(collection.saved.length, 1);
       expect(catalog.calls, 1);
     },
   );
+
+  testWidgets('collection renders as photo+name grid cards only', (
+    tester,
+  ) async {
+    final collection = FakeCollectionRepository()..saved[25] = savedPikachu;
+    await showCollection(tester, collection, FakePokemonRepository());
+    expect(find.byType(GridView), findsOneWidget);
+    expect(find.text('pikachu'), findsOneWidget);
+    expect(find.text('ELECTRIC'), findsNothing);
+    expect(find.byTooltip('Edit stats for pikachu'), findsNothing);
+    expect(find.byTooltip('Remove pikachu'), findsNothing);
+    expect(find.text('HP'), findsNothing);
+  });
 
   testWidgets('duplicate collect displays notice and keeps one entry', (
     tester,

@@ -4,46 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/entities/pokemon.dart';
 import '../bloc/collection_bloc.dart';
 import 'collection_pokemon_tile.dart';
-import 'edit_pokemon_stats_dialog.dart';
 
 class CollectionWidget extends StatelessWidget {
   const CollectionWidget({super.key, required this.onSelected});
 
   final ValueChanged<Pokemon> onSelected;
-
-  Future<void> _editStats(BuildContext context, Pokemon pokemon) async {
-    final edited = await showDialog<Pokemon>(
-      context: context,
-      builder: (_) => EditPokemonStatsDialog(pokemon: pokemon),
-    );
-    if (!context.mounted || edited == null) return;
-    context.read<CollectionBloc>().add(PokemonStatsUpdated(edited));
-  }
-
-  Future<void> _remove(BuildContext context, Pokemon pokemon) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove Pokémon?'),
-        content: Text(
-          'Remove ${pokemon.name} from your collection? '
-          'This removes only your saved entry. You can collect it again later.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
-    );
-    if (!context.mounted || confirmed != true) return;
-    context.read<CollectionBloc>().add(PokemonRemoved(pokemon.apiId));
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,9 +82,13 @@ class CollectionWidget extends StatelessWidget {
                 if (state.pokemon.isEmpty)
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 32,
+                      horizontal: 16,
+                    ),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.45),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -141,17 +110,26 @@ class CollectionWidget extends StatelessWidget {
                     ),
                   )
                 else
-                  ...state.pokemon.map(
-                    (pokemon) => CollectionPokemonTile(
-                      pokemon: pokemon,
-                      onTap: state.isSaving ? null : () => onSelected(pokemon),
-                      onEdit: state.isSaving || state.needsReload
-                          ? null
-                          : () => _editStats(context, pokemon),
-                      onRemove: state.isSaving
-                          ? null
-                          : () => _remove(context, pokemon),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 0.95,
                     ),
+                    itemCount: state.pokemon.length,
+                    itemBuilder: (context, index) {
+                      final pokemon = state.pokemon[index];
+                      return CollectionPokemonTile(
+                        pokemon: pokemon,
+                        onTap: state.isSaving
+                            ? null
+                            : () => onSelected(pokemon),
+                      );
+                    },
                   ),
               ],
             );
