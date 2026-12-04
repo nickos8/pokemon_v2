@@ -4,14 +4,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/pokemon.dart';
 import '../../domain/repositories/collection_repository.dart';
-import '../../domain/usecases/collect_pokemon.dart';
-import '../../domain/usecases/get_collection.dart';
-import '../../domain/usecases/remove_pokemon_from_collection.dart';
-import '../../domain/usecases/update_pokemon_stats.dart';
+import '../../domain/usecases/collection_usecases.dart';
 
 part 'collection_event.dart';
 part 'collection_state.dart';
 
+/// Manages the user's local Pokemon collection.
+///
+/// All events are serialized through a single asyncExpand queue so reads and
+/// writes cannot race and overwrite each other.
 class CollectionBloc extends Bloc<CollectionEvent, CollectionState> {
   CollectionBloc(
     this.collect,
@@ -134,6 +135,10 @@ class CollectionBloc extends Bloc<CollectionEvent, CollectionState> {
     );
   }
 
+  /// Runs a write operation, then reloads the collection from storage.
+  ///
+  /// If the write succeeds but reload fails, keep the previous list and set
+  /// [CollectionState.needsReload] so the UI can prompt for a manual reload.
   Future<void> _mutate(
     Future<Either<CollectionFailure, bool>> Function() action,
     Emitter<CollectionState> emit, {

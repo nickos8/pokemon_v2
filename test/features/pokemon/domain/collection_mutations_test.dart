@@ -2,8 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pokemon_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokemon_app/features/pokemon/domain/repositories/collection_repository.dart';
-import 'package:pokemon_app/features/pokemon/domain/usecases/remove_pokemon_from_collection.dart';
-import 'package:pokemon_app/features/pokemon/domain/usecases/update_pokemon_stats.dart';
+import 'package:pokemon_app/features/pokemon/domain/usecases/collection_usecases.dart';
 
 import '../../../fakes/fake_collection_repository.dart';
 

@@ -9,10 +9,7 @@ import 'package:pokemon_app/features/pokemon/data/datasources/pokemon_local_data
 import 'package:pokemon_app/features/pokemon/data/repositories/collection_repository_impl.dart';
 import 'package:pokemon_app/features/pokemon/domain/entities/pokemon.dart';
 import 'package:pokemon_app/features/pokemon/domain/repositories/collection_repository.dart';
-import 'package:pokemon_app/features/pokemon/domain/usecases/collect_pokemon.dart';
-import 'package:pokemon_app/features/pokemon/domain/usecases/get_collection.dart';
-import 'package:pokemon_app/features/pokemon/domain/usecases/remove_pokemon_from_collection.dart';
-import 'package:pokemon_app/features/pokemon/domain/usecases/update_pokemon_stats.dart';
+import 'package:pokemon_app/features/pokemon/domain/usecases/collection_usecases.dart';
 
 const pikachu = Pokemon(
   apiId: 25,
